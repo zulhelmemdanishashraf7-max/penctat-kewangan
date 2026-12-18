@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Catatan Kewangan</title>
+<meta name="claude:search" content="Aplikasi pencatat kewangan peribadi dalam Bahasa Melayu. Rekod pendapatan dan perbelanjaan dalam RM, lihat dashboard spending dengan carta kategori dan harian, tetapkan bajet bulanan. Serupa aplikasi budget tracker atau expense manager.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--tx:#14231c;--mu:#6b7a73;--bd:#e2e8e5;--pr:#0f9d6b;--ex:#e5484d;--in:#0f9d6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1512;--card:#17211c;--tx:#e8f0ec;--mu:#8fa198;--bd:#26342d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1512;--card:#17211c;--tx:#e8f0ec;--mu:#8fa198;--bd:#26342d;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:960px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.g{display:grid;gap:12px}.g3{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.big{font-size:24px;font-weight:700}.mu{color:var(--mu);font-size:13px}
+.in{color:var(--in)}.ex{color:var(--ex)}
+input,select,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;max-width:100%}
+button{cursor:pointer}button.p{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
+.f{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}.row .m{flex:1;min-width:0}.row .m b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--pr)}
+.x{background:none;border:0;color:var(--mu);padding:4px 8px}
+svg{max-width:100%;height:auto}.sc{overflow-x:auto}
+.lg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13px}
+.w{padding-bottom:96px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mu);padding:6px 4px}
+nav button span{font-size:20px;line-height:1}
+nav button.on{color:var(--pr);font-weight:700}
+h1{background:linear-gradient(90deg,#0f9d6b,#3e63dd,#a855f7,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+#sum .card{border:0;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#sum .card .big,#sum .card .mu{color:#fff}
+#sum .card .mu{opacity:.85}
+#sum .card:nth-child(1){background:linear-gradient(135deg,#3e63dd,#a855f7)}
+#sum .card:nth-child(2){background:linear-gradient(135deg,#0f9d6b,#84cc16)}
+#sum .card:nth-child(3){background:linear-gradient(135deg,#e5484d,#f5a524)}
+#sum .card:nth-child(4){background:linear-gradient(135deg,#0ea5e9,#14b8a6)}
+#pg-d .g2>.card:nth-child(1){border-top:4px solid #a855f7}
+#pg-d .g2>.card:nth-child(2){border-top:4px solid #ec4899}
+#pg-t .g2>.card:nth-child(1){border-top:4px solid #3e63dd}
+#pg-t .g2>.card:nth-child(2){border-top:4px solid #f5a524}
+#pg-r>.card{border-top:4px solid #14b8a6}
+#tE.on{background:var(--ex);border-color:var(--ex)}
+#tI.on{background:var(--in);border-color:var(--in)}
+button.p{background:linear-gradient(90deg,#0f9d6b,#3e63dd);border:0}
+#sbj{background:#f5a524;border-color:#f5a524;color:#fff;font-weight:600}
+nav button[data-p=d].on{color:#3e63dd}
+nav button[data-p=t].on{color:#0f9d6b}
+nav button[data-p=r].on{color:#f5a524}
+.row .dot{width:12px;height:12px}
+body{background:linear-gradient(160deg,#1e40af,#1d4ed8 50%,#172554) fixed;min-height:100vh}
+h1{background:none;color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(160deg,#0b1d3a,#12306b) fixed}}
+:root[data-theme="dark"] body{background:linear-gradient(160deg,#0b1d3a,#12306b) fixed}
+:root{--card:#dbeafe;--bg:#eaf2ff;--bd:#a9c4ee;--mu:#4b6288}
+</style>
+</head>
+<body>
+<div class="w">
+<header><h1>💰 Catatan Kewangan</h1><input type="month" id="bulan"></header>
+<div id="pg-d" class="pg"><div class="g g3" id="sum"></div>
+<div class="g g2" style="margin-top:12px">
+<div class="card"><h2>Belanja ikut kategori</h2><div id="donut"></div></div>
+<div class="card"><h2>Belanja harian</h2><div class="sc" id="bars"></div></div>
+</div></div>
+<div id="pg-t" class="pg" hidden><div class="card" id="scan" hidden style="margin-bottom:12px;border-top:4px solid #ec4899"><h2>📷 Scan resit dengan AI</h2><div class="f"><button class="p" id="cam">📷 Ambil gambar</button><button id="gal">🖼️ Pilih gambar</button></div><input type="file" id="shot" accept="image/*" capture="environment" hidden><input type="file" id="shot2" accept="image/*" hidden><div class="mu" id="sst" style="margin-top:8px">AI akan baca jumlah, kategori dan tarikh, kemudian isi borang di bawah.</div></div><div class="g g2">
+<div class="card"><h2>Tambah transaksi</h2>
+<div class="seg" style="margin-bottom:8px"><button id="tE" class="on">Belanja</button><button id="tI">Pendapatan</button></div>
+<div class="f"><input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Jumlah (RM)"><select id="cat"></select><input id="tkh" type="date"><input id="nota" placeholder="Nota (pilihan)"></div>
+<button class="p" id="add" style="width:100%;margin-top:8px">Simpan</button></div>
+<div class="card"><h2>Bajet bulanan</h2><div class="f" style="margin-bottom:8px"><input id="bj" type="number" inputmode="decimal" min="0" placeholder="Bajet (RM)"><button id="sbj">Tetapkan</button></div><div id="bjv"></div></div>
+</div></div>
+<div id="pg-r" class="pg" hidden><div class="card"><h2>Transaksi</h2><div class="f" style="margin-bottom:8px"><select id="fk"></select><input id="fq" placeholder="Cari nota..."></div><div id="list"></div></div></div>
+</div>
+<nav><button data-p="d" class="on"><span>📊</span>Dashboard</button><button data-p="t"><span>➕</span>Tambah</button><button data-p="r"><span>🧾</span>Rekod</button></nav>
+<script>
+const CE=[["Makanan","#e5484d"],["Pengangkutan","#f5a524"],["Bil","#3e63dd"],["Belanja","#a855f7"],["Hiburan","#ec4899"],["Kesihatan","#14b8a6"],["Pendidikan","#0ea5e9"],["Lain-lain","#8b949e"]];
+const CI=[["Gaji","#0f9d6b"],["Bonus","#84cc16"],["Sampingan","#22c55e"],["Lain-lain","#8b949e"]];
+const col=n=>(CE.concat(CI).find(c=>c[0]==n)||[0,"#8b949e"])[1];
+let S={tx:[],budget:0},type="E";
+try{const r=localStorage.getItem("kewangan");if(r)S=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem("kewangan",JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const rm=n=>"RM "+n.toLocaleString("ms-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=new Date(new Date()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$("bulan").value=today.slice(0,7);$("tkh").value=today;
+function cats(){$("cat").innerHTML=(type=="E"?CE:CI).map(c=>`<option>${c[0]}</option>`).join("")}
+$("tE").onclick=()=>{type="E";$("tE").className="on";$("tI").className="";cats()};
+$("tI").onclick=()=>{type="I";$("tI").className="on";$("tE").className="";cats()};
+$("fk").innerHTML='<option value="">Semua kategori</option>'+[...new Set(CE.concat(CI).map(c=>c[0]))].map(c=>`<option>${c}</option>`).join("");
+$("add").onclick=()=>{const a=parseFloat($("amt").value);if(!(a>0)){$("amt").focus();return}
+S.tx.push({id:Date.now(),t:type,a,c:$("cat").value,d:$("tkh").value||today,n:$("nota").value.trim()});
+$("amt").value="";$("nota").value="";if($("tkh").value)$("bulan").value=$("tkh").value.slice(0,7);save();render()};
+$("sbj").onclick=()=>{S.budget=parseFloat($("bj").value)||0;save();render()};
+["bulan","fk"].forEach(i=>$(i).onchange=render);$("fq").oninput=render;
+function del(id){S.tx=S.tx.filter(t=>t.id!=id);save();render()}
+function render(){
+const m=$("bulan").value||today.slice(0,7);
+const all=S.tx.filter(t=>t.d.startsWith(m));
+const inc=all.filter(t=>t.t=="I").reduce((s,t)=>s+t.a,0),exp=all.filter(t=>t.t=="E").reduce((s,t)=>s+t.a,0);
+const [y,mo]=m.split("-").map(Number),days=new Date(y,mo,0).getDate();
+const avg=exp/Math.max(1,m==today.slice(0,7)?new Date().getDate():days);
+$("sum").innerHTML=`<div class="card"><div class="mu">Baki bulan ini</div><div class="big ${inc-exp<0?"ex":""}">${rm(inc-exp)}</div></div><div class="card"><div class="mu">Pendapatan</div><div class="big in">${rm(inc)}</div></div><div class="card"><div class="mu">Perbelanjaan</div><div class="big ex">${rm(exp)}</div></div><div class="card"><div class="mu">Purata belanja / hari</div><div class="big">${rm(avg)}</div></div>`;
+// budget
+if(S.budget>0){const p=exp/S.budget*100;$("bjv").innerHTML=`<div>${rm(exp)} / ${rm(S.budget)} <b class="${p>100?"ex":""}">(${p.toFixed(0)}%)</b></div><div class="bar"><i style="width:${Math.min(100,p)}%;background:${p>100?"var(--ex)":p>80?"#f5a524":"var(--pr)"}"></i></div><div class="mu" style="margin-top:6px">${p>100?"Melebihi bajet "+rm(exp-S.budget):"Berbaki "+rm(S.budget-exp)}</div>`}else $("bjv").innerHTML='<div class="mu">Belum ditetapkan.</div>';
+// donut
+const by={};all.filter(t=>t.t=="E").forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
+const ent=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+if(!ent.length)$("donut").innerHTML='<div class="mu">Tiada data belanja.</div>';else{
+let ang=-Math.PI/2,R=70,r=44,p="";
+ent.forEach(([k,v])=>{const f=v/exp,a2=ang+f*Math.PI*2-(f>=1?.001:0),x=(a,q)=>100+q*Math.cos(a),yy=(a,q)=>100+q*Math.sin(a),lg=f>.5?1:0;
+p+=`<path d="M${x(ang,R)} ${yy(ang,R)}A${R} ${R} 0 ${lg} 1 ${x(a2,R)} ${yy(a2,R)}L${x(a2,r)} ${yy(a2,r)}A${r} ${r} 0 ${lg} 0 ${x(ang,r)} ${yy(ang,r)}Z" fill="${col(k)}"/>`;ang+=f*Math.PI*2});
+$("donut").innerHTML=`<svg viewBox="0 0 200 200" width="190" style="display:block;margin:auto">${p}<text x="100" y="98" text-anchor="middle" fill="var(--mu)" font-size="10">Jumlah</text><text x="100" y="114" text-anchor="middle" fill="var(--tx)" font-size="12" font-weight="700">${rm(exp)}</text></svg><div class="lg">${ent.map(([k,v])=>`<span><i class="dot" style="background:${col(k)};display:inline-block"></i> ${k} ${(v/exp*100).toFixed(0)}% · ${rm(v)}</span>`).join("")}</div>`}
+// bars
+const dd=Array(days).fill(0);all.filter(t=>t.t=="E").forEach(t=>dd[+t.d.slice(8)-1]+=t.a);
+const mx=Math.max(1,...dd),bw=22,H=130;
+$("bars").innerHTML=`<svg viewBox="0 0 ${days*bw+10} ${H+22}" width="${days*bw+10}">${dd.map((v,i)=>{const h=v/mx*H;return `<rect x="${i*bw+5}" y="${H-h}" width="${bw-6}" height="${Math.max(h,v?2:0)}" rx="3" fill="hsl(${i*360/days},70%,55%)"><title>${i+1}: ${rm(v)}</title></rect><text x="${i*bw+5+(bw-6)/2}" y="${H+14}" text-anchor="middle" font-size="9" fill="var(--mu)">${i+1}</text>`}).join("")}</svg>`;
+// list
+const k=$("fk").value,q=$("fq").value.toLowerCase();
+const l=all.filter(t=>(!k||t.c==k)&&(!q||t.n.toLowerCase().includes(q)||t.c.toLowerCase().includes(q))).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
+$("list").innerHTML=l.length?l.map(t=>`<div class="row"><i class="dot" style="background:${col(t.c)}"></i><div class="m"><b>${esc(t.n||t.c)}</b><span class="mu">${t.c} · ${t.d.split("-").reverse().join("/")}</span></div><b class="${t.t=="I"?"in":"ex"}">${t.t=="I"?"+":"-"}${rm(t.a)}</b><button class="x" onclick="del(${t.id})" aria-label="Padam">✕</button></div>`).join(""):'<div class="mu">Tiada transaksi.</div>';
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x==b));document.querySelectorAll(".pg").forEach(p=>p.hidden=p.id!="pg-"+b.dataset.p);window.scrollTo(0,0)});
+cats();render();
+(async()=>{try{
+const sm=await claude.use("sample");if(!sm)return;
+const lim=await sm.limits();if(!lim.images)return;
+const st=$("sst");$("scan").hidden=false;
+const acc=lim.images.mediaTypes.join(",");
+$("shot").accept=acc;$("shot2").accept=acc;
+$("cam").onclick=()=>$("shot").click();$("gal").onclick=()=>$("shot2").click();
+async function go(inp){const f=inp.files[0];if(!f)return;
+if(f.size>lim.images.maxInputBytes){st.textContent="Gambar terlalu besar.";inp.value="";return}
+st.textContent="⏳ AI sedang membaca resit...";
+try{const d=await sm.json(`Anda membaca gambar resit atau bil. Pulangkan JSON sahaja, tanpa teks lain: {"jumlah": nombor jumlah akhir yang dibayar (RM), "kategori": satu daripada ${JSON.stringify(CE.map(c=>c[0]))}, "tarikh": "YYYY-MM-DD" atau null, "nota": nama kedai atau ringkasan pendek}. Jika gambar bukan resit atau bil, pulangkan {"ralat": "sebab ringkas dalam Bahasa Melayu"}.`,{images:f});
+if(d.ralat){st.textContent="⚠️ "+String(d.ralat).slice(0,120);return}
+$("tE").onclick();
+const a=Number(d.jumlah);$("amt").value=a>0?a:"";
+if(CE.some(c=>c[0]==d.kategori))$("cat").value=d.kategori;
+if(/^\d{4}-\d\d-\d\d$/.test(d.tarikh||""))$("tkh").value=d.tarikh;
+$("nota").value=String(d.nota||"").slice(0,60);
+st.textContent="✅ Siap! Semak maklumat di bawah, kemudian tekan Simpan.";
+}catch(e){st.textContent=e&&e.code=="not_granted"?"Kebenaran ditolak.":"Gagal membaca resit, cuba lagi."}
+inp.value=""}
+$("shot").onchange=()=>go($("shot"));$("shot2").onchange=()=>go($("shot2"));
+}catch(e){}})();
+</script>
+</body>
+</html>
