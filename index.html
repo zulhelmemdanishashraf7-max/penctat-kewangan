@@ -70,7 +70,7 @@ h1{background:none;color:#fff}
 <div class="card"><h2>Belanja ikut kategori</h2><div id="donut"></div></div>
 <div class="card"><h2>Belanja harian</h2><div class="sc" id="bars"></div></div>
 </div></div>
-<div id="pg-t" class="pg" hidden><div class="card" id="scan" hidden style="margin-bottom:12px;border-top:4px solid #ec4899"><h2>📷 Scan resit dengan AI</h2><div class="f"><button class="p" id="cam">📷 Ambil gambar</button><button id="gal">🖼️ Pilih gambar</button></div><input type="file" id="shot" accept="image/*" capture="environment" hidden><input type="file" id="shot2" accept="image/*" hidden><div class="mu" id="sst" style="margin-top:8px">AI akan baca jumlah, kategori dan tarikh, kemudian isi borang di bawah.</div></div><div class="g g2">
+<div id="pg-t" class="pg" hidden><div class="card" id="scan" hidden style="margin-bottom:12px;border-top:4px solid #ec4899"><h2>📷 Scan resit dengan AI</h2><div class="f"><button class="p" id="cam">📷 Ambil gambar</button><button id="gal">🖼️ Pilih gambar</button></div><div id="keybox" class="f" hidden style="margin-top:8px"><input id="apik" type="password" placeholder="Kunci API Anthropic (sk-ant-...)" autocomplete="off"><button id="sk">Simpan kunci</button></div><input type="file" id="shot" accept="image/*" capture="environment" hidden><input type="file" id="shot2" accept="image/*" hidden><div class="mu" id="sst" style="margin-top:8px">AI akan baca jumlah, kategori dan tarikh, kemudian isi borang di bawah.</div></div><div class="g g2">
 <div class="card"><h2>Tambah transaksi</h2>
 <div class="seg" style="margin-bottom:8px"><button id="tE" class="on">Belanja</button><button id="tI">Pendapatan</button></div>
 <div class="f"><input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Jumlah (RM)"><select id="cat"></select><input id="tkh" type="date"><input id="nota" placeholder="Nota (pilihan)"></div>
@@ -130,28 +130,40 @@ $("list").innerHTML=l.length?l.map(t=>`<div class="row"><i class="dot" style="ba
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x==b));document.querySelectorAll(".pg").forEach(p=>p.hidden=p.id!="pg-"+b.dataset.p);window.scrollTo(0,0)});
 cats();render();
-(async()=>{try{
-const sm=await claude.use("sample");if(!sm)return;
-const lim=await sm.limits();if(!lim.images)return;
-const st=$("sst");$("scan").hidden=false;
-const acc=lim.images.mediaTypes.join(",");
-$("shot").accept=acc;$("shot2").accept=acc;
+(async()=>{
+const st=$("sst"),KEY="kunci_api";
+let sm=null,lim=null;
+try{sm=await claude.use("sample");if(sm){lim=await sm.limits();if(!lim.images)sm=null}}catch(e){sm=null}
+const getKey=()=>{try{return localStorage.getItem(KEY)||""}catch(e){return ""}};
+$("scan").hidden=false;
+if(!sm){$("keybox").hidden=false;$("apik").value=getKey();
+$("sk").onclick=()=>{try{localStorage.setItem(KEY,$("apik").value.trim())}catch(e){}st.textContent="\u2705 Kunci disimpan pada peranti ini."}}
 $("cam").onclick=()=>$("shot").click();$("gal").onclick=()=>$("shot2").click();
+const PROMPT=`Anda membaca gambar resit atau bil. Pulangkan JSON sahaja, tanpa teks lain: {"jumlah": nombor jumlah akhir yang dibayar (RM), "kategori": satu daripada ${JSON.stringify(CE.map(c=>c[0]))}, "tarikh": "YYYY-MM-DD" atau null, "nota": nama kedai atau ringkasan pendek}. Jika gambar bukan resit atau bil, pulangkan {"ralat": "sebab ringkas dalam Bahasa Melayu"}.`;
+function shrink(f){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.85).split(",")[1])};im.onerror=()=>rej({code:"img"});im.src=u})}
+async function ask(f){
+if(sm)return await sm.json(PROMPT,{images:f});
+const k=getKey();if(!k)throw{code:"nokey"};
+const b=await shrink(f);
+const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:400,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:b}},{type:"text",text:PROMPT}]}]})});
+if(!r.ok)throw{code:"http",status:r.status};
+const j=await r.json();
+return JSON.parse((j.content||[]).map(x=>x.text||"").join("").replace(/```json|```/g,"").trim())}
 async function go(inp){const f=inp.files[0];if(!f)return;
-if(f.size>lim.images.maxInputBytes){st.textContent="Gambar terlalu besar.";inp.value="";return}
-st.textContent="⏳ AI sedang membaca resit...";
-try{const d=await sm.json(`Anda membaca gambar resit atau bil. Pulangkan JSON sahaja, tanpa teks lain: {"jumlah": nombor jumlah akhir yang dibayar (RM), "kategori": satu daripada ${JSON.stringify(CE.map(c=>c[0]))}, "tarikh": "YYYY-MM-DD" atau null, "nota": nama kedai atau ringkasan pendek}. Jika gambar bukan resit atau bil, pulangkan {"ralat": "sebab ringkas dalam Bahasa Melayu"}.`,{images:f});
-if(d.ralat){st.textContent="⚠️ "+String(d.ralat).slice(0,120);return}
+if(lim&&f.size>lim.images.maxInputBytes){st.textContent="Gambar terlalu besar.";inp.value="";return}
+st.textContent="\u23f3 AI sedang membaca resit...";
+try{const d=await ask(f);
+if(d.ralat){st.textContent="\u26a0\ufe0f "+String(d.ralat).slice(0,120);inp.value="";return}
 $("tE").onclick();
 const a=Number(d.jumlah);$("amt").value=a>0?a:"";
 if(CE.some(c=>c[0]==d.kategori))$("cat").value=d.kategori;
 if(/^\d{4}-\d\d-\d\d$/.test(d.tarikh||""))$("tkh").value=d.tarikh;
 $("nota").value=String(d.nota||"").slice(0,60);
-st.textContent="✅ Siap! Semak maklumat di bawah, kemudian tekan Simpan.";
-}catch(e){st.textContent=e&&e.code=="not_granted"?"Kebenaran ditolak.":"Gagal membaca resit, cuba lagi."}
+st.textContent="\u2705 Siap! Semak maklumat di bawah, kemudian tekan Simpan."}
+catch(e){const c=e&&e.code;st.textContent=c=="nokey"?"Masukkan kunci API Anthropic dahulu.":c=="not_granted"?"Kebenaran ditolak.":(c=="http"&&(e.status==401||e.status==403))?"Kunci API tidak sah.":c=="http"&&e.status==429?"Terlalu banyak permintaan, cuba sebentar lagi.":"Gagal membaca resit, cuba lagi."}
 inp.value=""}
 $("shot").onchange=()=>go($("shot"));$("shot2").onchange=()=>go($("shot2"));
-}catch(e){}})();
+})();
 </script>
 </body>
 </html>

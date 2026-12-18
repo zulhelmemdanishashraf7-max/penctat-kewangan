@@ -26,9 +26,14 @@ Aplikasi pencatat kewangan peribadi dalam **Bahasa Melayu** dengan dashboard spe
 
 Semua data disimpan dalam **localStorage** pelayar pada peranti anda sendiri. Data tidak dihantar ke mana-mana pelayan, tetapi tidak dipindahkan antara peranti atau pelayar.
 
-## Nota tentang scan resit
+## Scan resit dengan AI
 
-Ciri scan resit AI hanya berfungsi apabila aplikasi dibuka melalui pautan Claude (claude.ai) kerana ia menggunakan akses AI di sana. Di GitHub Pages atau fail tempatan, kad scan disembunyikan dan bahagian lain berfungsi seperti biasa.
+Ambil gambar resit dan AI akan mengisi jumlah, kategori, tarikh dan nota secara automatik.
+
+- **Dalam claude.ai**: berfungsi terus tanpa tetapan.
+- **Dalam APK atau GitHub Pages**: masukkan **kunci API Anthropic** anda sendiri di kad scan dan tekan *Simpan kunci*. Dapatkan kunci di console.anthropic.com.
+
+Kunci disimpan hanya dalam localStorage pada peranti anda dan dihantar terus kepada Anthropic, bukan ke mana-mana pelayan lain. Penggunaan AI dikenakan kos pada akaun API anda. Jangan kongsi kunci atau muat naiknya ke GitHub.
 
 ## Teknologi
 
