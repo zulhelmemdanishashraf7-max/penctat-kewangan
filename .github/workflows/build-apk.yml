@@ -1,0 +1,44 @@
+name: Bina APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Sediakan projek Android (Capacitor)
+        run: |
+          mkdir www && cp index.html www/
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Catatan Kewangan" com.catatan.kewangan --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Bina APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Lampirkan pada Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk CatatanKewangan.apk
+          gh release create "v1.0.${{ github.run_number }}" CatatanKewangan.apk \
+            --title "Catatan Kewangan v1.0.${{ github.run_number }}" \
+            --notes "APK Android (debug). Muat turun CatatanKewangan.apk dan pasang di telefon."
