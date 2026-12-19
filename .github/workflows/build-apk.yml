@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   apk:
@@ -38,7 +39,18 @@ jobs:
 
       - name: Bina APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        shell: bash
+        run: |
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee ../build.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Laporkan ralat
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo '```'; grep -v '^$' build.log | tail -45; echo '```'; } > body.md
+          gh issue create --title "Ralat pembinaan APK (run ${{ github.run_number }})" --body-file body.md
 
       - name: Lampirkan pada Release
         env:
